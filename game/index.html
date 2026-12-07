@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Keeper's Light — a lighthouse mystery</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main id="stage">
+  <canvas id="scene" width="1280" height="800"></canvas>
+
+  <div id="hotspots" class="hidden"></div>
+
+  <div id="lamp-meter" class="hidden"></div>
+  <button id="mute-btn" class="hidden">🔊 Sound</button>
+
+  <div id="toast"></div>
+  <div id="shot-caption" class="hidden"></div>
+
+  <section id="title-screen">
+    <div class="title-card">
+      <p class="eyebrow">A point-and-click mystery · Gull Rock, 1897</p>
+      <h1 id="game-title">The Keeper's Light</h1>
+      <p id="game-subtitle">A lighthouse mystery in three clues</p>
+      <p class="howto">
+        The lamp is dark and a ship is due before dawn. Read the logbook, the
+        tide table and the lens plate — each hides one digit of the code.
+        Oil the lamp, turn the dial, and light it before the night runs out.
+        Wrong turns dim the lamp. Three wrong turns kill it.
+      </p>
+      <p class="controls">
+        Mouse: click what looks usable · Keys 1–4: hotspots · I: pick an item ·
+        Arrows: turn the dial · Enter: light the lamp · M: mute
+      </p>
+      <button id="begin-btn">Begin the night</button>
+      <button id="title-mute" class="ghost">🔊 Sound</button>
+    </div>
+  </section>
+
+  <section id="dialogue" class="panel hidden">
+    <p id="dialogue-speaker"></p>
+    <p id="dialogue-text"></p>
+    <div id="dialogue-choices"></div>
+  </section>
+
+  <section id="clue" class="panel hidden">
+    <h2 id="clue-title"></h2>
+    <div id="clue-lines"></div>
+    <p id="clue-deduction"></p>
+    <button id="clue-close" class="panel-btn">Keep it in mind</button>
+  </section>
+
+  <section id="dial" class="panel hidden">
+    <h2>The Brass Dial</h2>
+    <p id="dial-note"></p>
+    <div id="wheels"></div>
+    <div class="dial-actions">
+      <button id="light-btn" class="panel-btn primary">Light the lamp</button>
+      <button id="dial-close" class="panel-btn">Step back</button>
+    </div>
+    <p class="dial-warn">A wrong code dims the lamp one notch. Three wrong turns kill it.</p>
+  </section>
+
+  <section id="ending" class="hidden">
+    <div class="title-card">
+      <p class="eyebrow" id="ending-grade"></p>
+      <h1 id="ending-title"></h1>
+      <p id="ending-text"></p>
+      <p id="ending-score"></p>
+      <ul id="ending-log"></ul>
+      <button id="restart-btn">Keep again — another night</button>
+    </div>
+  </section>
+
+  <footer id="inventory" class="hidden">
+    <span class="inv-label">Your kit</span>
+    <div id="inventory-items"></div>
+    <span class="inv-hint">Click an item, then click where to use it.</span>
+  </footer>
+</main>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

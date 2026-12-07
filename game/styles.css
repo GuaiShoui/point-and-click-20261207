@@ -1,0 +1,267 @@
+/* The Keeper's Light — Apple-clean UI over a painted scene. */
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #f5f5f7;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Georgia, serif;
+  color: #1d1d1f;
+  display: flex;
+  justify-content: center;
+}
+
+#stage {
+  position: relative;
+  width: min(1280px, 100vw);
+  aspect-ratio: 1280 / 800;
+  overflow: hidden;
+  background: #1d2340;
+  box-shadow: 0 8px 40px rgba(0, 0, 0, 0.25);
+}
+
+#scene { width: 100%; height: 100%; display: block; }
+.hidden { display: none !important; }
+
+/* Hotspots: invisible buttons with a pulsing golden ring drawn in CSS. */
+#hotspots { position: absolute; inset: 0; }
+.hotspot {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  background: transparent;
+  border: 2px solid rgba(255, 210, 110, 0.0);
+  border-radius: 50%;
+  cursor: pointer;
+  padding: 0;
+}
+.hotspot::after {
+  content: "";
+  position: absolute;
+  inset: 22%;
+  border: 2px solid rgba(255, 210, 110, 0.85);
+  border-radius: 50%;
+  animation: pulse 2.2s ease-in-out infinite;
+}
+.hotspot:hover { background: rgba(255, 210, 110, 0.12); }
+.hotspot:hover::after { border-color: #ffd66e; }
+@keyframes pulse {
+  0%, 100% { transform: scale(0.9); opacity: 0.7; }
+  50% { transform: scale(1.15); opacity: 1; }
+}
+/* Screenshot mode: freeze the hotspot pulse so the frame is identical. */
+body.shot .hotspot::after { animation: none; }
+
+#lamp-meter {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  background: rgba(255, 255, 255, 0.92);
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-size: 14px;
+  font-weight: 600;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+#lamp-meter .meter-label { color: #86868b; letter-spacing: 0.08em; font-size: 12px; }
+#lamp-meter .notch.on { color: #f5a623; }
+#lamp-meter .notch.off { color: #d2d2d7; }
+#lamp-meter .meter-clues { color: #0071e3; margin-left: 6px; }
+
+#mute-btn {
+  position: absolute;
+  top: 14px;
+  left: 16px;
+  background: rgba(255, 255, 255, 0.92);
+  border: none;
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-size: 14px;
+  cursor: pointer;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+}
+
+#toast {
+  position: absolute;
+  top: 58px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(29, 29, 31, 0.88);
+  color: #f5f5f7;
+  padding: 8px 18px;
+  border-radius: 999px;
+  font-size: 14px;
+  opacity: 0;
+  transition: opacity 0.25s;
+  pointer-events: none;
+  white-space: nowrap;
+}
+#toast.show { opacity: 1; }
+
+#shot-caption {
+  position: absolute;
+  bottom: 76px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(255, 255, 255, 0.92);
+  padding: 8px 18px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-style: italic;
+  color: #1d1d1f;
+  white-space: nowrap;
+}
+
+/* Title and ending overlays. */
+#title-screen, #ending {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(16, 18, 44, 0.45);
+}
+.title-card {
+  background: rgba(255, 255, 255, 0.97);
+  border-radius: 24px;
+  padding: 36px 44px;
+  max-width: 620px;
+  text-align: center;
+  box-shadow: 0 12px 48px rgba(0, 0, 0, 0.35);
+}
+.eyebrow {
+  margin: 0 0 8px;
+  font-size: 13px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #86868b;
+}
+.title-card h1 {
+  margin: 0 0 6px;
+  font-size: 40px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.title-card p { font-size: 16px; line-height: 1.55; color: #424245; }
+.title-card .howto { margin: 18px 0 10px; }
+.title-card .controls { font-size: 13px; color: #86868b; }
+#begin-btn, #restart-btn {
+  margin-top: 16px;
+  background: #0071e3;
+  color: #fff;
+  border: none;
+  border-radius: 999px;
+  padding: 13px 34px;
+  font-size: 17px;
+  font-weight: 600;
+  cursor: pointer;
+}
+#begin-btn:hover, #restart-btn:hover { background: #0077ed; }
+.ghost {
+  margin-left: 10px;
+  background: #f5f5f7;
+  border: 1px solid #d2d2d7;
+  border-radius: 999px;
+  padding: 12px 20px;
+  font-size: 15px;
+  cursor: pointer;
+}
+#ending-log { text-align: left; font-size: 14px; color: #6e6e73; line-height: 1.6; }
+#ending-score { font-weight: 600; color: #0071e3; }
+
+/* Dialogue, clue and dial panels. */
+.panel {
+  position: absolute;
+  left: 50%;
+  bottom: 86px;
+  transform: translateX(-50%);
+  width: min(760px, 92%);
+  background: #ffffff;
+  border-radius: 20px;
+  padding: 20px 26px;
+  box-shadow: 0 10px 36px rgba(0, 0, 0, 0.35);
+}
+.panel h2 { margin: 0 0 8px; font-size: 20px; }
+#dialogue-speaker { margin: 0 0 4px; font-size: 13px; font-weight: 700; color: #0071e3; letter-spacing: 0.04em; }
+#dialogue-text { margin: 0 0 14px; font-size: 16px; line-height: 1.55; font-style: italic; }
+#dialogue-choices { display: flex; flex-wrap: wrap; gap: 8px; }
+.choice {
+  background: #f5f5f7;
+  border: 1px solid #d2d2d7;
+  border-radius: 999px;
+  padding: 9px 16px;
+  font-size: 14px;
+  cursor: pointer;
+}
+.choice:hover { border-color: #0071e3; color: #0071e3; }
+#clue-lines p { margin: 6px 0; font-size: 16px; line-height: 1.55; font-style: italic; }
+#clue-deduction { font-weight: 700; color: #0071e3; font-size: 15px; }
+.panel-btn {
+  background: #f5f5f7;
+  border: 1px solid #d2d2d7;
+  border-radius: 999px;
+  padding: 10px 22px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.panel-btn.primary { background: #0071e3; border-color: #0071e3; color: #fff; }
+.panel-btn.primary:hover { background: #0077ed; }
+
+#wheels { display: flex; gap: 18px; justify-content: center; margin: 14px 0; }
+.wheel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 14px;
+  border-radius: 14px;
+}
+.wheel.active { background: #e8f2fd; outline: 2px solid #0071e3; }
+.wheel-digit { font-size: 44px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.wheel-btn {
+  background: #f5f5f7;
+  border: 1px solid #d2d2d7;
+  border-radius: 8px;
+  width: 44px;
+  height: 30px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.dial-actions { display: flex; gap: 10px; justify-content: center; }
+.dial-warn { text-align: center; font-size: 13px; color: #b3261e; }
+#dial-note { text-align: center; color: #424245; }
+
+/* Inventory strip. */
+#inventory {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 64px;
+  background: rgba(255, 255, 255, 0.95);
+  border-top: 1px solid rgba(0, 0, 0, 0.08);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 20px;
+}
+.inv-label { font-size: 12px; font-weight: 700; letter-spacing: 0.1em; color: #86868b; text-transform: uppercase; }
+#inventory-items { display: flex; gap: 10px; }
+.item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #f5f5f7;
+  border: 1px solid #d2d2d7;
+  border-radius: 12px;
+  padding: 8px 14px;
+  font-size: 14px;
+  cursor: pointer;
+}
+.item:hover { border-color: #0071e3; }
+.item.selected { border-color: #0071e3; background: #e8f2fd; transform: translateY(-3px); }
+.item.gone { opacity: 0.35; pointer-events: none; }
+.item-icon { font-size: 20px; }
+.inv-hint { margin-left: auto; font-size: 13px; color: #86868b; }
